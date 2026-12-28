@@ -1,0 +1,22 @@
+name: Build FlagFlipper IPA
+on: [workflow_dispatch]
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Select Xcode
+        run: sudo xcode-select -s /Applications/Xcode_16.4.app
+      - name: Build Unsigned App
+        run: |
+          xcodebuild -project FlagFlipper.xcodeproj -scheme FlagFlipper -configuration Release -sdk iphoneos -derivedDataPath build CODE_SIGN_IDENTITY="" CODE_SIGNING_REQUIRED=NO CODE_SIGNING_ALLOWED=NO
+      - name: Package IPA
+        run: |
+          mkdir -p Payload
+          cp -r build/Build/Products/Release-iphoneos/FlagFlipper.app Payload/
+          zip -r FlagFlipper.ipa Payload
+      - name: Upload IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: FlagFlipper-IPA
+          path: FlagFlipper.ipa
